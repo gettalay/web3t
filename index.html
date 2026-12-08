@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17232b" />
+    <meta name="description" content="Parcel Run — нарисованный вручную браузерный платформер о курьере, который спешит доставить посылки." />
+    <title>Parcel Run — доставка на пределе</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='12' y='22' width='76' height='62' rx='12' fill='%23f2744b'/%3E%3Cpath d='M12 38h76M50 22v62' stroke='%23ffe2b3' stroke-width='7'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <div class="site-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="Parcel Run — на главную">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+          <span class="brand-name">parcel<span>run</span></span>
+        </a>
+        <div class="topbar-right">
+          <span class="live-tag"><i></i> смена открыта</span>
+          <a class="top-link" href="#how-to-play">Как играть <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+
+      <main id="top">
+        <section class="intro" aria-labelledby="page-title">
+          <div class="intro-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> ГОРОД ЖДЁТ СВОИ ПОСЫЛКИ</p>
+            <h1 id="page-title">Доставка<br /><em>на пределе.</em></h1>
+            <p class="intro-text">Прыгай по крышам, обходи острые углы и не оставляй ни одной посылки позади.</p>
+          </div>
+          <div class="route-stamp" aria-label="Три района, один курьер">
+            <span class="stamp-number">03</span>
+            <span class="stamp-label">РАЙОНА<br />В СМЕНЕ</span>
+            <span class="stamp-route" aria-hidden="true">↗</span>
+          </div>
+        </section>
+
+        <section class="game-layout" aria-label="Игровая панель">
+          <aside class="mission-rail">
+            <div class="mission-card">
+              <div class="card-topline"><span>ЗАДАНИЕ № 03</span><span class="tiny-square">✳</span></div>
+              <h2>Срочная<br />доставка</h2>
+              <p class="mission-desc">Собери все коробки на маршруте. Доберись до почтового флажка, чтобы открыть следующий район.</p>
+              <div class="mission-divider"></div>
+              <div class="mission-stat"><span class="stat-icon parcels-icon">▧</span><span>Посылки</span><strong id="mission-parcels">0 / 3</strong></div>
+              <div class="mission-stat"><span class="stat-icon route-icon">⌁</span><span>Маршрут</span><strong id="mission-level">01 / 03</strong></div>
+              <div class="mission-stat"><span class="stat-icon score-icon">✳</span><span>Очки</span><strong id="mission-score">0000</strong></div>
+              <div class="delivery-note"><span class="note-pin" aria-hidden="true"></span><span id="mission-tip">Сначала забери посылки — потом к финишу.</span></div>
+            </div>
+            <div class="best-card">
+              <div class="best-label"><span class="best-spark">✳</span> ЛУЧШИЙ РЕЗУЛЬТАТ</div>
+              <div class="best-value"><span id="best-score">0000</span><small>очков</small></div>
+              <div class="best-foot">Сохраняется на этом устройстве</div>
+            </div>
+            <div class="rail-doodle" aria-hidden="true"><span>ПАСПОРТ</span><b>FRAGILE</b><i>↗</i></div>
+          </aside>
+
+          <div class="play-column">
+            <div class="play-card">
+              <div class="playbar">
+                <div class="level-meta">
+                  <span class="level-overline">ТЕКУЩИЙ МАРШРУТ</span>
+                  <strong id="level-name">01 <i>/</i> СТАРЫЙ ГОРОД</strong>
+                </div>
+                <div class="parcel-meter" aria-label="Собрано посылок">
+                  <span class="meter-label">ПОСЫЛКИ</span>
+                  <div class="parcel-pips" id="parcel-pips" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <strong id="parcel-count">0/3</strong>
+                </div>
+                <div class="action-buttons">
+                  <button class="icon-button" id="pause-button" type="button" aria-label="Пауза" title="Пауза" disabled><span>Ⅱ</span></button>
+                  <button class="icon-button restart-button" id="restart-button" type="button" aria-label="Начать заново" title="Начать заново"><span>↻</span></button>
+                </div>
+              </div>
+
+              <div class="canvas-frame" id="canvas-frame">
+                <canvas id="game-canvas" width="1000" height="560" aria-label="Игровое поле платформера Parcel Run"></canvas>
+                <div class="game-overlay" id="game-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+                  <div class="overlay-ticket"><span class="ticket-mark">PR</span><span id="overlay-eyebrow">СМЕНА НАЧИНАЕТСЯ</span><span class="ticket-line"></span><span class="ticket-no">№ 031</span></div>
+                  <h2 id="overlay-title">Посылка<br /><em>ждёт тебя.</em></h2>
+                  <p id="overlay-copy">Три района. Девять доставок. Одни хорошие кроссовки.</p>
+                  <button class="primary-button" id="overlay-button" type="button"><span>Начать смену</span><b aria-hidden="true">↗</b></button>
+                  <p class="overlay-hint" id="overlay-hint">A / D или ← / → · пробел — прыжок</p>
+                </div>
+                <div class="canvas-hud" aria-hidden="true"><span class="hud-location"><i></i> <b>PARCEL CITY</b></span><span class="hud-wind">ВЕТЕР <b>↗</b></span></div>
+                <div class="toast" id="game-toast" role="status" aria-live="polite"></div>
+              </div>
+
+              <div class="play-footer">
+                <div class="level-progress" id="level-progress" aria-label="Прогресс по районам"><i class="active"></i><i></i><i></i></div>
+                <p id="footer-tip">Собери посылки и дойди до флажка</p>
+                <div class="score-chip"><span>СЧЁТ</span><b id="score-display">0000</b></div>
+              </div>
+            </div>
+
+            <div class="mobile-controls" aria-label="Сенсорное управление">
+              <div class="move-pad">
+                <button class="touch-button direction-button" type="button" data-control="left" aria-label="Двигаться влево">←</button>
+                <button class="touch-button direction-button" type="button" data-control="right" aria-label="Двигаться вправо">→</button>
+              </div>
+              <button class="touch-button jump-button" type="button" data-control="jump" aria-label="Прыгнуть"><span>ПРЫЖОК</span><b>↑</b></button>
+            </div>
+
+            <div class="key-hints" id="how-to-play">
+              <span class="hint-lead"><i>?</i> НА УЛИЦЕ</span>
+              <span class="key-group"><kbd>A</kbd><kbd>D</kbd><span>или</span><kbd>←</kbd><kbd>→</kbd><small>движение</small></span>
+              <span class="hint-separator"></span>
+              <span class="key-group"><kbd>SPACE</kbd><small>прыжок</small></span>
+              <span class="hint-separator"></span>
+              <span class="hint-end">Прыжок только с опоры. Береги колени.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="district-section" aria-label="Районы доставки">
+          <div class="district-heading"><div><p class="eyebrow"><span class="eyebrow-dot"></span> КАРТА СМЕНЫ</p><h2>Маршрут <em>сегодня.</em></h2></div><span class="district-count">01 — 03 <i> / ДАЛЬШЕ ТОЛЬКО СЛОЖНЕЕ</i></span></div>
+          <div class="district-list" id="district-list">
+            <article class="district-item active"><span class="district-no">01</span><span class="district-title">Старый город</span><span class="district-detail">Тёплые крыши · знакомство</span><span class="district-arrow">↗</span></article>
+            <article class="district-item locked"><span class="district-no">02</span><span class="district-title">Мокрый рынок</span><span class="district-detail">Вывески · быстрый темп</span><span class="district-arrow">⌑</span></article>
+            <article class="district-item locked"><span class="district-no">03</span><span class="district-title">Ночной экспресс</span><span class="district-detail">Скользкие пролёты · ветер</span><span class="district-arrow">⌑</span></article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer"><span>PARCEL RUN <i>·</i> ДОСТАВЛЯЕМ НЕВОЗМОЖНОЕ</span><span>СДЕЛАНО С ТЕПЛОМ В PARCEL CITY <b>✳</b></span></footer>
+    </div>
+  </body>
+</html>
