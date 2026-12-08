@@ -2,8 +2,8 @@ import { resolvePlatformCollision } from './collision.js';
 
 export class Player {
   constructor(spawn) {
-    this.w = 31;
-    this.h = 42;
+    this.w = 36;
+    this.h = 48;
     this.spawn = { ...spawn };
     this.reset(spawn);
   }

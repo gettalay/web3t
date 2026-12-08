@@ -19,12 +19,15 @@ export class Game {
     this.state = 'title';
     this.score = 0;
     this.best = this.readBest();
+    this.progress = this.readProgress();
+    this.unlocked = this.progress.unlocked;
+    this.checkpointLevel = this.progress.checkpointLevel;
+    this.checkpointScore = this.progress.checkpointScore;
     this.cameraX = 0;
     this.elapsed = 0;
     this.lastFrame = 0;
     this.toastTimer = 0;
     this.particles = [];
-    this.unlocked = this.readUnlocked();
     this.updateBestLabel();
     this.loadLevel(0);
     this.updateHUD();
@@ -45,15 +48,25 @@ export class Game {
     catch { return 0; }
   }
 
-  readUnlocked() {
-    try { return clamp(Number(localStorage.getItem('parcelrun-unlocked')) || 1, 1, LEVELS.length); }
-    catch { return 1; }
+  readProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('parcelrun-progress') || 'null');
+      if (saved && Number.isInteger(saved.unlocked)) {
+        return {
+          unlocked: clamp(saved.unlocked, 1, LEVELS.length),
+          checkpointLevel: clamp(Number(saved.checkpointLevel) || 0, 0, LEVELS.length - 1),
+          checkpointScore: Math.max(0, Number(saved.checkpointScore) || 0)
+        };
+      }
+      return { unlocked: clamp(Number(localStorage.getItem('parcelrun-unlocked')) || 1, 1, LEVELS.length), checkpointLevel: 0, checkpointScore: 0 };
+    } catch { return { unlocked: 1, checkpointLevel: 0, checkpointScore: 0 }; }
   }
 
   saveProgress() {
     try {
       localStorage.setItem('parcelrun-best', String(this.best));
       localStorage.setItem('parcelrun-unlocked', String(this.unlocked));
+      localStorage.setItem('parcelrun-progress', JSON.stringify({ unlocked: this.unlocked, checkpointLevel: this.checkpointLevel, checkpointScore: this.checkpointScore }));
     } catch { /* Игра остаётся доступной даже в режиме приватного хранения. */ }
   }
 
@@ -81,7 +94,10 @@ export class Game {
 
   startRun() {
     this.score = 0;
+    this.checkpointLevel = 0;
+    this.checkpointScore = 0;
     this.loadLevel(0);
+    this.saveProgress();
     this.setState('playing');
     this.hideOverlay();
     this.input.setActive(true);
@@ -111,7 +127,9 @@ export class Game {
   }
 
   activateOverlay() {
-    if (this.state === 'title' || this.state === 'win' || this.state === 'lose') this.startRun();
+    if (this.state === 'title') this.checkpointLevel > 0 ? this.continueRun() : this.startRun();
+    else if (this.state === 'win') this.startRun();
+    else if (this.state === 'lose') this.retryLevel();
     else if (this.state === 'paused') this.resume();
     else if (this.state === 'levelcomplete') this.nextLevel();
   }
@@ -119,7 +137,29 @@ export class Game {
   showTitle() {
     this.setState('title');
     this.input.setActive(false);
-    this.showOverlay('СМЕНА НАЧИНАЕТСЯ', 'Посылка', 'Три района. Девять доставок. Одни хорошие кроссовки.', 'Начать смену', 'A / D или ← / → · пробел — прыжок');
+    if (this.checkpointLevel > 0) {
+      this.showOverlay('ПРОГРЕСС СОХРАНЁН', 'Смена<br /><em>на месте.</em>', `Открыт район ${String(this.checkpointLevel + 1).padStart(2, '0')}. Продолжим с ${LEVELS[this.checkpointLevel].name.toLowerCase()} — очки тоже сохранены.`, 'Продолжить маршрут', `Лучший результат: ${padScore(this.best)} очков`);
+    } else {
+      this.showOverlay('СМЕНА НАЧИНАЕТСЯ', 'Посылка', 'Три района. Девять доставок. Одни хорошие кроссовки.', 'Начать смену', 'A / D или ← / → · пробел — прыжок');
+    }
+  }
+
+  continueRun() {
+    this.score = this.checkpointScore;
+    this.loadLevel(this.checkpointLevel);
+    this.setState('playing');
+    this.hideOverlay();
+    this.input.setActive(true);
+    this.lastFrame = 0;
+  }
+
+  retryLevel() {
+    this.score = this.checkpointScore;
+    this.loadLevel(this.checkpointLevel || this.levelIndex);
+    this.setState('playing');
+    this.hideOverlay();
+    this.input.setActive(true);
+    this.lastFrame = 0;
   }
 
   setState(state) {
@@ -213,6 +253,8 @@ export class Game {
     this.score += 250;
     this.updateBest();
     this.unlocked = Math.max(this.unlocked, Math.min(LEVELS.length, this.levelIndex + 2));
+    this.checkpointLevel = this.levelIndex === LEVELS.length - 1 ? 0 : this.levelIndex + 1;
+    this.checkpointScore = this.score;
     this.saveProgress();
     this.input.setActive(false);
     this.lastFrame = 0;
@@ -220,6 +262,8 @@ export class Game {
     this.updateDistricts();
 
     if (this.levelIndex === LEVELS.length - 1) {
+      this.checkpointScore = 0;
+      this.checkpointLevel = 0;
       this.setState('win');
       this.showOverlay('ДОСТАВКА ВЫПОЛНЕНА', 'Весь город<br /><em>тебе должен.</em>', `Три района пройдены. Забег: ${padScore(this.score)} очков. Курьерская звезда — твоя.`, 'Ещё один забег', 'Рекорд останется на этом устройстве');
     } else {
@@ -242,7 +286,7 @@ export class Game {
     this.input.setActive(false);
     this.setState('lose');
     this.lastFrame = 0;
-    this.showOverlay('СМЕНА ПРЕРВАНА', title, `${copy} Текущий счёт: ${padScore(this.score)}.`, 'Попробовать ещё раз', 'Прыжок доступен только с опоры');
+    this.showOverlay('СМЕНА ПРЕРВАНА', title, `${copy} Текущий счёт: ${padScore(this.score)}.`, 'Повторить район', 'Открытые районы и завершённые этапы сохранены');
   }
 
   updateHUD() {
@@ -487,6 +531,7 @@ export class Game {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(p.facing, 1);
+    ctx.scale(1.12, 1.12);
     // Шарф на ветру.
     ctx.fillStyle = '#eb744f';
     ctx.beginPath(); ctx.moveTo(-5, -5); ctx.quadraticCurveTo(-18, -13 + Math.sin(this.elapsed * 14) * 3, -25, -6); ctx.lineTo(-15, 1); ctx.closePath(); ctx.fill();

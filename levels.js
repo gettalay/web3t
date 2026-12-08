@@ -1,4 +1,4 @@
-export const VIEW = Object.freeze({ width: 1000, height: 560 });
+export const VIEW = Object.freeze({ width: 1000, height: 600 });
 
 export const LEVELS = [
   {
